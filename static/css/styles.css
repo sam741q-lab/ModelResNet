@@ -1,0 +1,542 @@
+/* ==========================================================================
+   RetinaScan - Hoja de Estilos Principal
+   Arquitectura CSS modular: variables globales, layout responsivo, componentes
+   clínicos, animaciones de estado y reglas de exportación imprimible.
+   ========================================================================== */
+
+:root {
+    --bg-base: #0B0F19;
+    --bg-card: rgba(17, 24, 39, 0.75);
+    --border-subtle: rgba(255, 255, 255, 0.08);
+    --border-accent: rgba(34, 211, 238, 0.3);
+
+    --cyan-glow: #22D3EE;
+
+    --text-main: #F3F4F6;
+    --text-muted: #9CA3AF;
+    --text-dim: #6B7280;
+
+    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+}
+
+/* --------------------------------------------------------------------------
+   1. Reset y Base Tipográfica
+   -------------------------------------------------------------------------- */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: var(--bg-base);
+    background-image:
+        radial-gradient(circle at 15% 20%, rgba(8, 145, 178, 0.12) 0%, transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(168, 85, 247, 0.1) 0%, transparent 40%);
+    color: var(--text-main);
+    font-family: var(--font-sans);
+    min-height: 100vh;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* --------------------------------------------------------------------------
+   2. Encabezado Superior
+   -------------------------------------------------------------------------- */
+header {
+    border-bottom: 1px solid var(--border-subtle);
+    background: rgba(11, 15, 25, 0.8);
+    backdrop-filter: blur(16px);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+}
+
+.header-container {
+    max-width: 1300px;
+    margin: 0 auto;
+    padding: 1rem 1.5rem;
+    display: flex;
+    align-items: center;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    text-decoration: none;
+    color: var(--text-main);
+}
+
+.brand-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #06B6D4, #3B82F6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+    box-shadow: 0 0 20px rgba(34, 211, 238, 0.35);
+}
+
+.brand-text h1 {
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    background: linear-gradient(90deg, #FFFFFF, #93C5FD);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.brand-text p {
+    font-size: 0.75rem;
+    color: var(--cyan-glow);
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+/* --------------------------------------------------------------------------
+   3. Contenedor Principal y Cuadrícula Diagnóstica
+   -------------------------------------------------------------------------- */
+.main-container {
+    max-width: 1300px;
+    margin: 2.5rem auto;
+    padding: 0 1.5rem;
+}
+
+.diagnostic-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 2rem;
+    align-items: start;
+}
+
+@media (max-width: 960px) {
+    .diagnostic-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.panel {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 20px;
+    padding: 1.75rem;
+    backdrop-filter: blur(12px);
+}
+
+.panel-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.panel-meta {
+    font-size: 0.75rem;
+    color: var(--text-dim);
+}
+
+/* --------------------------------------------------------------------------
+   4. Zona de Carga (Dropzone) y Previsualización con Escáner
+   -------------------------------------------------------------------------- */
+.dropzone {
+    border: 2px dashed rgba(34, 211, 238, 0.35);
+    background: rgba(8, 145, 178, 0.04);
+    border-radius: 16px;
+    padding: 2.5rem 1.5rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.dropzone:hover,
+.dropzone.dragover {
+    border-color: var(--cyan-glow);
+    background: rgba(8, 145, 178, 0.1);
+    transform: translateY(-2px);
+}
+
+.dropzone input[type="file"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+    width: 100%;
+    height: 100%;
+}
+
+.dropzone-icon {
+    font-size: 2.75rem;
+    margin-bottom: 0.75rem;
+    display: inline-block;
+    transition: transform 0.2s;
+}
+
+.dropzone:hover .dropzone-icon {
+    transform: scale(1.1);
+}
+
+.dropzone-title {
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: 0.25rem;
+}
+
+.dropzone-desc {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+.preview-container {
+    margin-top: 1.5rem;
+    display: none;
+    position: relative;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--border-accent);
+    background: #000000;
+    max-height: 340px;
+}
+
+.preview-image {
+    width: 100%;
+    height: 320px;
+    object-fit: contain;
+    display: block;
+}
+
+.scanner-line {
+    display: none;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: linear-gradient(90deg, transparent, var(--cyan-glow), transparent);
+    box-shadow: 0 0 15px var(--cyan-glow);
+    animation: scan 1.8s infinite ease-in-out;
+    z-index: 10;
+}
+
+/* --------------------------------------------------------------------------
+   5. Botón de Acción Principal
+   -------------------------------------------------------------------------- */
+.btn-analyze {
+    width: 100%;
+    margin-top: 1.5rem;
+    background: linear-gradient(135deg, #06B6D4, #2563EB);
+    color: #FFFFFF;
+    border: none;
+    padding: 0.9rem;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    box-shadow: 0 8px 20px rgba(6, 182, 212, 0.35);
+    transition: all 0.2s;
+}
+
+.btn-analyze:hover {
+    filter: brightness(1.1);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(6, 182, 212, 0.5);
+}
+
+.btn-analyze:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+/* --------------------------------------------------------------------------
+   6. Panel de Resultados Clínicos y Probabilidades
+   -------------------------------------------------------------------------- */
+.results-panel {
+    min-height: 480px;
+    display: flex;
+    flex-direction: column;
+}
+
+.placeholder-state {
+    margin: auto 0;
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--text-muted);
+}
+
+.placeholder-state .icon {
+    font-size: 3.5rem;
+    margin-bottom: 1rem;
+    opacity: 0.5;
+}
+
+.result-content {
+    display: none;
+    animation: fadeIn 0.4s ease forwards;
+}
+
+.diagnosis-header {
+    margin-bottom: 1.5rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.diagnosis-header h3 {
+    font-size: 1.6rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+}
+
+.diagnosis-header .en-name {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.badge-tag {
+    display: none;
+    padding: 0.35rem 0.9rem;
+    border-radius: 9999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.confidence-card {
+    background: rgba(11, 15, 25, 0.6);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    padding: 1.25rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.conf-label {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+.conf-sublabel {
+    font-size: 0.75rem;
+    color: var(--text-dim);
+}
+
+.conf-number {
+    font-size: 2rem;
+    font-weight: 800;
+    font-family: var(--font-mono);
+    color: var(--cyan-glow);
+}
+
+.prob-section {
+    margin-bottom: 1.75rem;
+}
+
+.prob-section-title {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+}
+
+.prob-row {
+    margin-bottom: 0.85rem;
+}
+
+.prob-row-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 0.35rem;
+}
+
+.progress-track {
+    height: 8px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    width: 0%;
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.bar-normal { background: #2ECC71; }
+.bar-glaucoma { background: #9B59B6; }
+.bar-cataract { background: #E67E22; }
+.bar-diabetic { background: #E74C3C; }
+
+/* --------------------------------------------------------------------------
+   7. Ficha Médica y Botón de Exportación
+   -------------------------------------------------------------------------- */
+.medical-sheet {
+    background: rgba(11, 15, 25, 0.5);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    padding: 1.25rem;
+    font-size: 0.9rem;
+}
+
+.medical-sheet h4 {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--cyan-glow);
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.medical-sheet p {
+    color: var(--text-muted);
+    margin-bottom: 1rem;
+    line-height: 1.6;
+}
+
+.medical-sheet ul {
+    list-style: none;
+    padding-left: 0;
+    margin-bottom: 1rem;
+}
+
+.medical-sheet ul li {
+    position: relative;
+    padding-left: 1.25rem;
+    margin-bottom: 0.4rem;
+    color: var(--text-main);
+    font-size: 0.85rem;
+}
+
+.medical-sheet ul li::before {
+    content: "•";
+    color: var(--cyan-glow);
+    font-weight: bold;
+    position: absolute;
+    left: 0.25rem;
+}
+
+.btn-print {
+    margin-top: 1.25rem;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-main);
+    padding: 0.7rem 1rem;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.85rem;
+    cursor: pointer;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    transition: all 0.2s;
+}
+
+.btn-print:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+/* --------------------------------------------------------------------------
+   8. Indicador de Carga y Animaciones
+   -------------------------------------------------------------------------- */
+.spinner {
+    width: 22px;
+    height: 22px;
+    border: 3px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    border-top-color: #FFFFFF;
+    animation: spin 0.8s linear infinite;
+    display: inline-block;
+}
+
+@keyframes scan {
+    0% { top: 0%; opacity: 0; }
+    15% { opacity: 1; }
+    85% { opacity: 1; }
+    100% { top: 98%; opacity: 0; }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* --------------------------------------------------------------------------
+   9. Estilos de Impresión para Exportación Clínica (@media print)
+   -------------------------------------------------------------------------- */
+@media print {
+    body {
+        background: #FFFFFF;
+        color: #111827;
+    }
+
+    header {
+        position: static;
+        background: transparent;
+        border-bottom: 2px solid #E5E7EB;
+    }
+
+    .brand-text h1 {
+        background: none;
+        -webkit-text-fill-color: #111827;
+        color: #111827;
+    }
+
+    #uploadPanel,
+    .btn-print {
+        display: none !important;
+    }
+
+    .diagnostic-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .panel,
+    .confidence-card,
+    .medical-sheet {
+        background: #FFFFFF;
+        border: 1px solid #D1D5DB;
+        color: #111827;
+        box-shadow: none;
+    }
+
+    .medical-sheet p,
+    .medical-sheet ul li,
+    .diagnosis-header .en-name,
+    .conf-label {
+        color: #374151;
+    }
+
+    .progress-track {
+        background: #E5E7EB;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+}

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RetinaScan - Diagnóstico de Enfermedades Oculares</title>
+
+    <!-- Tipografías: interfaz clínica (Plus Jakarta Sans) y métricas (JetBrains Mono) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+
+    <!-- Hoja de estilos principal -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+
+    <!-- ===================================================================
+         1. ENCABEZADO DE LA PLATAFORMA
+         =================================================================== -->
+    <header>
+        <div class="header-container">
+            <a href="/" class="brand">
+                <div class="brand-icon" aria-hidden="true">👁️</div>
+                <div class="brand-text">
+                    <h1>RetinaScan</h1>
+                    <p>Diagnóstico de Enfermedades Oculares</p>
+                </div>
+            </a>
+        </div>
+    </header>
+
+    <!-- ===================================================================
+         2. PANEL PRINCIPAL DE DIAGNÓSTICO (2 COLUMNAS)
+         =================================================================== -->
+    <main class="main-container">
+        <div class="diagnostic-grid">
+
+            <!-- Columna izquierda: Carga y previsualización de retinografía -->
+            <section id="uploadPanel" class="panel" aria-label="Entrada de imagen retiniana">
+                <div class="panel-title">
+                    <span>Entrada de Imagen Retiniana</span>
+                    <span class="panel-meta">RGB (224 × 224 px)</span>
+                </div>
+
+                <!-- Zona interactiva de selección y Drag & Drop -->
+                <div class="dropzone" id="dropzone">
+                    <input type="file" id="fileInput" accept="image/jpeg,image/png">
+                    <div class="dropzone-icon" aria-hidden="true">📷</div>
+                    <div class="dropzone-title">Arrastra una imagen de fondo de ojo aquí</div>
+                    <div class="dropzone-desc">o haz clic para explorar en tu equipo (JPG, PNG)</div>
+                </div>
+
+                <!-- Visor previo con línea de escaneo animada durante la inferencia -->
+                <div class="preview-container" id="previewContainer">
+                    <div class="scanner-line" id="scannerLine"></div>
+                    <img id="previewImg" class="preview-image" alt="Previsualización de fondo de ojo">
+                </div>
+
+                <!-- Botón de envío al motor neuronal -->
+                <button type="button" id="analyzeBtn" class="btn-analyze" disabled>
+                    <span>Analizar</span>
+                </button>
+            </section>
+
+            <!-- Columna derecha: Dictamen diagnóstico y ficha médica -->
+            <section class="panel results-panel" aria-label="Dictamen diagnóstico">
+                <div class="panel-title">
+                    <span>Dictamen Diagnóstico</span>
+                    <span id="severityTag" class="badge-tag"></span>
+                </div>
+
+                <!-- Estado inicial mientras no se haya ejecutado un análisis -->
+                <div id="placeholderState" class="placeholder-state">
+                    <div class="icon" aria-hidden="true">🩺</div>
+                    <h3>Esperando imagen para análisis</h3>
+                    <p>Sube una fotografía retiniana desde tu equipo para ejecutar la inferencia de la red neuronal.</p>
+                </div>
+
+                <!-- Contenedor de resultados (visible tras recibir respuesta de /predict) -->
+                <div id="resultContent" class="result-content">
+
+                    <!-- Denominación clínica de la patología detectada -->
+                    <div class="diagnosis-header">
+                        <h3 id="diseaseTitle"></h3>
+                        <p id="diseaseEn" class="en-name"></p>
+                    </div>
+
+                    <!-- Indicador principal de confianza Softmax -->
+                    <div class="confidence-card">
+                        <div>
+                            <div class="conf-label">Nivel de Confianza del Modelo</div>
+                            <div class="conf-sublabel">Probabilidad Softmax normalizada</div>
+                        </div>
+                        <div class="conf-number" id="confNumber">0.0%</div>
+                    </div>
+
+                    <!-- Barras de distribución probabilística para las 4 clases -->
+                    <div class="prob-section">
+                        <div class="prob-section-title">Distribución de Probabilidad Multiclase:</div>
+
+                        <div class="prob-row">
+                            <div class="prob-row-header">
+                                <span>Retina Normal</span>
+                                <span id="prob-normal">0.0%</span>
+                            </div>
+                            <div class="progress-track">
+                                <div id="bar-normal" class="progress-fill bar-normal"></div>
+                            </div>
+                        </div>
+
+                        <div class="prob-row">
+                            <div class="prob-row-header">
+                                <span>Glaucoma</span>
+                                <span id="prob-glaucoma">0.0%</span>
+                            </div>
+                            <div class="progress-track">
+                                <div id="bar-glaucoma" class="progress-fill bar-glaucoma"></div>
+                            </div>
+                        </div>
+
+                        <div class="prob-row">
+                            <div class="prob-row-header">
+                                <span>Catarata</span>
+                                <span id="prob-cataract">0.0%</span>
+                            </div>
+                            <div class="progress-track">
+                                <div id="bar-cataract" class="progress-fill bar-cataract"></div>
+                            </div>
+                        </div>
+
+                        <div class="prob-row">
+                            <div class="prob-row-header">
+                                <span>Retinopatía Diabética</span>
+                                <span id="prob-diabetic_retinopathy">0.0%</span>
+                            </div>
+                            <div class="progress-track">
+                                <div id="bar-diabetic_retinopathy" class="progress-fill bar-diabetic"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ficha clínica descriptiva asociada a la clase ganadora -->
+                    <div class="medical-sheet">
+                        <h4>📋 Descripción Clínica</h4>
+                        <p id="medicalDescription"></p>
+
+                        <h4>🚨 Síntomas Principales</h4>
+                        <ul id="symptomsList"></ul>
+
+                        <h4>💡 Recomendación Médica</h4>
+                        <ul id="recommendationsList"></ul>
+                    </div>
+
+                    <!-- Acción de impresión / guardado en PDF del informe -->
+                    <button type="button" id="printBtn" class="btn-print">
+                        <span>🖨️ Exportar Informe Clínico</span>
+                    </button>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Controlador interactivo del cliente -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

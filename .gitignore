@@ -1,0 +1,21 @@
+# Caché de bytecode de Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Entornos virtuales locales
+.venv/
+venv/
+env/
+
+# Variables de entorno y archivos temporales del sistema
+.env
+.DS_Store
+Thumbs.db
+~$*.docx
+
+# Dataset local y documentación académica (excluidos del repositorio)
+data_split/
+data_split.zip
+documentos/
+mendaley redes/
